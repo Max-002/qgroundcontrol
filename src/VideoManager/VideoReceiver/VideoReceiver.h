@@ -24,6 +24,10 @@ public:
     {}
 
     bool isThermal() const { return (_name == QStringLiteral("thermalVideo")); }
+    /// Second, independently configured video stream (shown as top-right inset in Fly View)
+    bool isSecondary() const { return (_name == QStringLiteral("secondVideo")); }
+    /// The main video stream which drives the global VideoManager state (decoding, recording, size, ...)
+    bool isPrimary() const { return (_name == QStringLiteral("videoContent")); }
 
     VideoSinkHandle sink() const { return _sink; }
     QQuickItem *widget() { return _widget; }

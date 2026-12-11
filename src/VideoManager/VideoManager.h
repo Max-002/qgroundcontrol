@@ -32,6 +32,8 @@ class VideoManager : public QObject
     Q_PROPERTY(bool     fullScreen              READ fullScreen             WRITE setfullScreen NOTIFY fullScreenChanged)
     Q_PROPERTY(bool     hasThermal              READ hasThermal                                 NOTIFY decodingChanged)
     Q_PROPERTY(bool     hasVideo                READ hasVideo                                   NOTIFY hasVideoChanged)
+    Q_PROPERTY(bool     hasSecondVideo          READ hasSecondVideo                             NOTIFY hasVideoChanged)
+    Q_PROPERTY(bool     secondDecoding          READ secondDecoding                             NOTIFY secondDecodingChanged)
     Q_PROPERTY(bool     isStreamSource          READ isStreamSource                             NOTIFY isStreamSourceChanged)
     Q_PROPERTY(bool     isUvc                   READ isUvc                                      NOTIFY isUvcChanged)
     Q_PROPERTY(bool     recording               READ recording                                  NOTIFY recordingChanged)
@@ -67,6 +69,8 @@ public:
     bool fullScreen() const { return _fullScreen; }
     bool hasThermal() const;
     bool hasVideo() const;
+    bool hasSecondVideo() const;
+    bool secondDecoding() const { return _secondDecoding; }
     bool isStreamSource() const;
     bool isUvc() const;
     bool recording() const { return _recording; }
@@ -87,6 +91,7 @@ signals:
     void fullScreenChanged();
     void hasVideoChanged();
     void imageFileChanged(const QString &filename);
+    void secondDecodingChanged();
     void isAutoStreamChanged();
     void isStreamSourceChanged();
     void isUvcChanged();
@@ -119,6 +124,7 @@ private:
     bool _updateUVC(VideoReceiver *receiver);
     bool _updateSettings(VideoReceiver *receiver);
     bool _updateVideoUri(VideoReceiver *receiver, const QString &uri);
+    QString _secondVideoUri() const;
     void _restartAllVideos();
     void _restartVideo(VideoReceiver *receiver);
     void _startReceiver(VideoReceiver *receiver);
@@ -140,6 +146,7 @@ private:
     bool _fullScreen = false;
 
     QAtomicInteger<bool> _decoding = false;
+    QAtomicInteger<bool> _secondDecoding = false;
     QAtomicInteger<bool> _recording = false;
     QAtomicInteger<bool> _streaming = false;
     QSize _videoSize;

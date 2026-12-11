@@ -22,6 +22,7 @@ Item {
     property var    totalToolInsets:        _totalToolInsets
     property var    mapControl
     property var    viewer3DCameraController
+    property real   topRightReservedHeight: 0   // Space at the top-right taken by the second video inset
 
     property var    _activeVehicle:         QGroundControl.multiVehicleManager.activeVehicle
     property var    _planMasterController:  globals.planMasterControllerFlyView
@@ -57,9 +58,10 @@ Item {
         id:                     topRightPanel
         anchors.top:            parent.top
         anchors.right:          parent.right
-        maximumHeight:          parent.height - (bottomRightRowLayout.height + _margins * 4)
+        anchors.topMargin:      topRightReservedHeight
+        maximumHeight:          parent.height - (bottomRightRowLayout.height + _margins * 4) - topRightReservedHeight
 
-        property real topEdgeRightInset:    height + _layoutMargin
+        property real topEdgeRightInset:    topRightReservedHeight + height + _layoutMargin
         property real rightEdgeTopInset:    width + _layoutMargin
         property real rightEdgeCenterInset: rightEdgeTopInset
     }
@@ -68,10 +70,11 @@ Item {
         id:                 topRightColumnLayout
         anchors.top:        parent.top
         anchors.right:      parent.right
+        anchors.topMargin:  topRightReservedHeight
         spacing:            _layoutSpacing
         visible:           !topRightPanel.visible
 
-        property real topEdgeRightInset:    childrenRect.height + _layoutMargin
+        property real topEdgeRightInset:    topRightReservedHeight + childrenRect.height + _layoutMargin
         property real rightEdgeTopInset:    width + _layoutMargin
         property real rightEdgeCenterInset: rightEdgeTopInset
     }

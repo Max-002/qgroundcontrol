@@ -30,6 +30,15 @@
             "keywords": "rtsp,video url,stream url"
         },
         {
+            "name": "secondVideoUrl",
+            "shortDesc": "Full URL of a second video stream shown as inset in the Fly View. Leave empty to disable.",
+            "longDesc": "URL of a second video stream. Supported formats: rtsp://host:port/path, udp://0.0.0.0:5601 (UDP h.264), udp265://0.0.0.0:5601 (UDP h.265), mpegts://0.0.0.0:5601, tcp://host:port. An address without scheme (e.g. 0.0.0.0:5601) is treated as UDP h.264. Leave empty to disable the second stream.",
+            "type": "string",
+            "default": "",
+            "label": "Second Stream URL",
+            "keywords": "second video,second stream,video 2,dual video,pip"
+        },
+        {
             "name": "tcpUrl",
             "shortDesc": "Network address and port for TCP video stream (e.g. 192.168.143.200:3001).",
             "longDesc": "TCP url address and port to bind to for video stream. Example: 192.168.143.200:3001",

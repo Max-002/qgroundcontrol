@@ -6,6 +6,9 @@ import QGroundControl
 VideoOutput {
     objectName: "videoContent"
 
+    // Set to false for additional outputs (e.g. second stream) so they don't overwrite the main snapshot file
+    property bool grabOnImageRequest: true
+
     // Do NOT set `orientation` here — VideoOutput composes orientation on top of the
     // QVideoFrame's own rotation()/mirrored() metadata that qgcqvideosink forwards from
     // GstVideoOrientationMeta. Setting it would double-rotate any stream with orientation tags.
@@ -17,7 +20,8 @@ VideoOutput {
               : VideoOutput.PreserveAspectFit
 
     Connections {
-        target: QGroundControl.videoManager
+        target:     QGroundControl.videoManager
+        enabled:    grabOnImageRequest
         function onImageFileChanged(filename) {
             grabToImage(function(result) {
                 if (!result.saveToFile(filename)) {

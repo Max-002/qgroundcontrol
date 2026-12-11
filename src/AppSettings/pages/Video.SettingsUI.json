@@ -41,6 +41,17 @@
             ]
         },
         {
+            "heading": "Second Video Stream",
+            "keywords": ["second video", "second stream", "video 2", "dual video", "pip"],
+            "showWhen": "!sourceDisabled",
+            "headingDescription": "qsTr(\"Shown top-right in the Fly View while the main video is the large view. Click it to swap.\")",
+            "controls": [
+                {
+                    "setting": "videoSettings.secondVideoUrl"
+                }
+            ]
+        },
+        {
             "heading": "Settings",
             "keywords": ["aspect ratio", "low latency", "decoder", "hardware decode", "disable when disarmed", "gpu", "zero-copy"],
             "showWhen": "!sourceDisabled",

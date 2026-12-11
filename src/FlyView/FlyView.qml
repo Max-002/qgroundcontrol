@@ -85,8 +85,10 @@ Item {
         }
 
         FlyViewVideo {
-            id:         videoControl
-            pipView:    _pipView
+            id:             videoControl
+            pipView:        _pipView
+            topInset:       (QGroundControl.videoManager.fullScreen ? 0 : toolbar.height) + _toolsMargin
+            insetMargin:    _toolsMargin
         }
 
         PipView {
@@ -116,6 +118,8 @@ Item {
             z:                      _fullItemZorder + 2
             parentToolInsets:       _toolInsets
             mapControl:             _mapControl
+            // Push the top-right widgets below the second video inset (converted to widget layer coordinates)
+            topRightReservedHeight: videoControl.topRightInsetBottom > 0 ? Math.max(0, videoControl.topRightInsetBottom - y + _widgetMargin) : 0
             viewer3DCameraController: viewer3DLoader.item ? viewer3DLoader.item.cameraController : null
             visible:                !QGroundControl.videoManager.fullScreen
         }
