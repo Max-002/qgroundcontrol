@@ -1,0 +1,124 @@
+{
+    "version": 1,
+    "fileType": "SettingsUI",
+    "bindings": {
+        "mainSource": "QGroundControl.settingsManager.videoSettings.videoSource.rawValue",
+        "mainDisabled": "mainSource === QGroundControl.settingsManager.videoSettings.disabledVideoSource",
+        "videoSource": "QGroundControl.settingsManager.videoSettings.secondVideoSource.rawValue",
+        "sourceDisabled": "videoSource === QGroundControl.settingsManager.videoSettings.disabledVideoSource",
+        "rtpLatencyVisible": "!QGroundControl.settingsManager.videoSettings.secondLowLatencyMode.rawValue"
+    },
+    "groups": [
+        {
+            "heading": "Video Source",
+            "keywords": [
+                "second video",
+                "video 2",
+                "video source",
+                "rtsp",
+                "udp",
+                "tcp",
+                "mpegts"
+            ],
+            "headingDescription": "mainDisabled ? qsTr(\"Enable the first video stream on the Video page; the second stream is only shown with it.\") : qsTr(\"Shown top-right in the Fly View while the video is the large view. Click it to swap.\")",
+            "controls": [
+                {
+                    "setting": "videoSettings.secondVideoSource",
+                    "control": "combobox"
+                }
+            ]
+        },
+        {
+            "heading": "Connection",
+            "keywords": [
+                "second video",
+                "rtsp",
+                "tcp",
+                "udp",
+                "mpegts",
+                "video url",
+                "stream url"
+            ],
+            "showWhen": "!sourceDisabled",
+            "controls": [
+                {
+                    "setting": "videoSettings.secondRtspUrl",
+                    "showWhen": "videoSource === QGroundControl.settingsManager.videoSettings.rtspVideoSource"
+                },
+                {
+                    "setting": "videoSettings.secondTcpUrl",
+                    "showWhen": "videoSource === QGroundControl.settingsManager.videoSettings.tcpVideoSource"
+                },
+                {
+                    "setting": "videoSettings.secondUdpUrl",
+                    "showWhen": "videoSource === QGroundControl.settingsManager.videoSettings.udp264VideoSource || videoSource === QGroundControl.settingsManager.videoSettings.udp265VideoSource || videoSource === QGroundControl.settingsManager.videoSettings.mpegtsVideoSource"
+                }
+            ]
+        },
+        {
+            "heading": "Settings",
+            "keywords": [
+                "second video",
+                "aspect ratio",
+                "low latency",
+                "jitter",
+                "reconnect",
+                "decoder",
+                "hardware decode",
+                "disable when disarmed",
+                "gpu"
+            ],
+            "showWhen": "!sourceDisabled",
+            "headingDescription": "qsTr(\"Disable Video Stream When Disarmed, Force CPU video path and Force video decoder priority are shared with the first video stream.\")",
+            "controls": [
+                {
+                    "setting": "videoSettings.secondAspectRatio"
+                },
+                {
+                    "setting": "videoSettings.disableWhenDisarmed"
+                },
+                {
+                    "setting": "videoSettings.secondLowLatencyMode"
+                },
+                {
+                    "setting": "videoSettings.secondRtpJitterLatencyMs",
+                    "showWhen": "rtpLatencyVisible"
+                },
+                {
+                    "setting": "videoSettings.secondRtspAutoReconnect"
+                },
+                {
+                    "setting": "videoSettings.forceCpuVideoPath"
+                },
+                {
+                    "setting": "videoSettings.forceVideoDecoder"
+                }
+            ]
+        },
+        {
+            "heading": "Local Video Storage",
+            "keywords": [
+                "record",
+                "recording format",
+                "mp4",
+                "mkv",
+                "storage limit",
+                "video file"
+            ],
+            "showWhen": "!sourceDisabled",
+            "controls": [
+                {
+                    "setting": "videoSettings.recordingFormat"
+                },
+                {
+                    "setting": "videoSettings.enableStorageLimit"
+                },
+                {
+                    "setting": "videoSettings.maxVideoSize",
+                    "enableWhen": "QGroundControl.settingsManager.videoSettings.enableStorageLimit.rawValue"
+                }
+            ],
+            "headingDescription": "qsTr(\"Shared with the first video stream (Video page).\")"
+        }
+    ]
+}

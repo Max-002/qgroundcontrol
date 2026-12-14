@@ -33,6 +33,7 @@ set(_generated_qml_names
     RemoteIDSettings.qml
     SettingsPagesModel.qml
     TelemetrySettings.qml
+    SecondVideoSettings.qml
     VideoSettings.qml
     Viewer3DSettings.qml
 )

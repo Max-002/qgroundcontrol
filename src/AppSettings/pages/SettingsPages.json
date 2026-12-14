@@ -93,6 +93,13 @@
             "visible": "QGroundControl.settingsManager.videoSettings.userVisible"
         },
         {
+            "name": "Second Video",
+            "qml": "SecondVideoSettings.qml",
+            "icon": "qrc:/InstrumentValueIcons/camera.svg",
+            "pageDefinition": "SecondVideo.SettingsUI.json",
+            "visible": "QGroundControl.settingsManager.videoSettings.userVisible"
+        },
+        {
             "divider": true
         },
         {
