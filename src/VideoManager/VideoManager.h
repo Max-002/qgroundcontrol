@@ -19,6 +19,7 @@ class SubtitleWriter;
 class Vehicle;
 class VideoReceiver;
 class VideoSettings;
+class VideoCrosshairController;
 
 class VideoManager : public QObject
 {
@@ -26,6 +27,7 @@ class VideoManager : public QObject
     QML_ELEMENT
     QML_UNCREATABLE("")
     Q_MOC_INCLUDE("Vehicle.h")
+    Q_MOC_INCLUDE("VideoCrosshairController.h")
 
     Q_PROPERTY(bool     autoStreamConfigured    READ autoStreamConfigured                       NOTIFY autoStreamConfiguredChanged)
     Q_PROPERTY(bool     decoding                READ decoding                                   NOTIFY decodingChanged)
@@ -35,6 +37,7 @@ class VideoManager : public QObject
     Q_PROPERTY(bool     hasSecondVideo          READ hasSecondVideo                             NOTIFY hasVideoChanged)
     Q_PROPERTY(bool     secondDecoding          READ secondDecoding                             NOTIFY secondDecodingChanged)
     Q_PROPERTY(double   secondAspectRatio       READ secondAspectRatio                          NOTIFY secondAspectRatioChanged)
+    Q_PROPERTY(VideoCrosshairController* crosshair READ crosshair                               CONSTANT)
     Q_PROPERTY(bool     isStreamSource          READ isStreamSource                             NOTIFY isStreamSourceChanged)
     Q_PROPERTY(bool     isUvc                   READ isUvc                                      NOTIFY isUvcChanged)
     Q_PROPERTY(bool     recording               READ recording                                  NOTIFY recordingChanged)
@@ -73,6 +76,7 @@ public:
     bool hasSecondVideo() const;
     bool secondDecoding() const { return _secondDecoding; }
     double secondAspectRatio() const;
+    VideoCrosshairController *crosshair() const { return _crosshair; }
     bool isStreamSource() const;
     bool isUvc() const;
     bool recording() const { return _recording; }
@@ -154,6 +158,7 @@ private:
     QAtomicInteger<bool> _streaming = false;
     QSize _videoSize;
     QSize _secondVideoSize;
+    VideoCrosshairController *_crosshair = nullptr;
     QString _imageFile;
     QString _uvcVideoSourceID;
 

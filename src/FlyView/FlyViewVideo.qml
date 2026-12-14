@@ -70,6 +70,23 @@ Item {
         }
     }
 
+    // Crosshair: the controller moves the crosshair of the large view, and needs each picture's aspect ratio
+    Binding {
+        target:     QGroundControl.videoManager.crosshair
+        property:   "largeStream"
+        value:      _secondBig ? 1 : 0
+    }
+    Binding {
+        target:     QGroundControl.videoManager.crosshair
+        property:   "aspectRatio0"
+        value:      QGroundControl.videoManager.aspectRatio
+    }
+    Binding {
+        target:     QGroundControl.videoManager.crosshair
+        property:   "aspectRatio1"
+        value:      QGroundControl.videoManager.secondAspectRatio
+    }
+
     Timer {
         id:           videoStartDelay
         interval:     2000;
@@ -195,6 +212,15 @@ Item {
             id:         obstacleDistance
             showText:   pipState.state === pipState.fullState && primaryContainer.isBig
         }
+
+        // Movable crosshair (declared last so grabbing it wins over the gimbal click/drag area)
+        VideoCrosshair {
+            anchors.fill:   parent
+            stream:         0
+            contentWidth:   videoStreaming.getWidth()
+            contentHeight:  videoStreaming.getHeight()
+            draggable:      primaryContainer.isBig && _root._isFull
+        }
     }
 
     //-- Second video stream. Sits in the top-right inset, or fills this item when swapped.
@@ -211,6 +237,7 @@ Item {
         property bool isBig: _secondBig
 
         FlyViewSecondVideo {
+            id:             secondVideo
             anchors.fill:   parent
             useSmallFont:   !_root._isFull || !secondaryContainer.isBig
         }
@@ -220,6 +247,14 @@ Item {
             anchors.fill:       parent
             enabled:            secondaryContainer.isBig && _root._isFull
             onDoubleClicked:    QGroundControl.videoManager.fullScreen = !QGroundControl.videoManager.fullScreen
+        }
+
+        VideoCrosshair {
+            anchors.fill:   parent
+            stream:         1
+            contentWidth:   secondVideo.contentWidth
+            contentHeight:  secondVideo.contentHeight
+            draggable:      secondaryContainer.isBig && _root._isFull
         }
     }
 
@@ -334,6 +369,49 @@ Item {
                 anchors.fill:   parent
                 onClicked:      _root._setInsetExpanded(true)
             }
+        }
+    }
+
+    //-- Crosshair lock: while locked, neither the controller nor the mouse/touch moves the crosshairs
+    Rectangle {
+        id:                         crosshairLockButton
+        anchors.horizontalCenter:   parent.horizontalCenter
+        anchors.bottom:             parent.bottom
+        anchors.bottomMargin:       _root.insetMargin
+        width:                      lockRow.width + ScreenTools.defaultFontPixelWidth * 2
+        height:                     ScreenTools.defaultFontPixelHeight * 2
+        radius:                     ScreenTools.defaultFontPixelHeight / 3
+        color:                      _crosshairLocked ? Qt.rgba(0, 0, 0, 0.6) : Qt.rgba(0.8, 0.45, 0, 0.85)
+        visible:                    QGroundControl.settingsManager.videoSettings.crosshairEnabled.rawValue && _root._isFull
+        z:                          3
+
+        property bool _crosshairLocked: QGroundControl.videoManager.crosshair.locked
+
+        Row {
+            id:                 lockRow
+            anchors.centerIn:   parent
+            spacing:            ScreenTools.defaultFontPixelWidth / 2
+
+            QGCColoredImage {
+                anchors.verticalCenter: parent.verticalCenter
+                width:                  ScreenTools.defaultFontPixelHeight * 1.2
+                height:                 width
+                sourceSize.height:      height
+                source:                 crosshairLockButton._crosshairLocked ? "qrc:/InstrumentValueIcons/lock-closed.svg" : "qrc:/InstrumentValueIcons/lock-open.svg"
+                color:                  "white"
+                fillMode:               Image.PreserveAspectFit
+            }
+
+            QGCLabel {
+                anchors.verticalCenter: parent.verticalCenter
+                text:                   crosshairLockButton._crosshairLocked ? qsTr("Crosshair locked") : qsTr("Crosshair unlocked")
+                color:                  "white"
+            }
+        }
+
+        MouseArea {
+            anchors.fill:   parent
+            onClicked:      QGroundControl.videoManager.crosshair.locked = !QGroundControl.videoManager.crosshair.locked
         }
     }
 

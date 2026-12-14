@@ -10,6 +10,7 @@
 #include "QGCVideoStreamInfo.h"
 #include "SettingsManager.h"
 #include "SubtitleWriter.h"
+#include "VideoCrosshairController.h"
 #include "Vehicle.h"
 #include "VehicleLinkManager.h"
 #include "VideoReceiver.h"
@@ -46,6 +47,7 @@ VideoManager::VideoManager(QObject *parent)
     : QObject(parent)
     , _subtitleWriter(new SubtitleWriter(this))
     , _videoSettings(SettingsManager::instance()->videoSettings())
+    , _crosshair(new VideoCrosshairController(_videoSettings, this))
 {
     qCDebug(VideoManagerLog) << this;
 

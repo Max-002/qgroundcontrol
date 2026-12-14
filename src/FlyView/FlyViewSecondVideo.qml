@@ -12,6 +12,10 @@ Item {
 
     property bool useSmallFont: true
 
+    // Size of the video picture, centered in this item (used by the crosshair overlay)
+    readonly property real contentWidth:  videoContentArea.width
+    readonly property real contentHeight: videoContentArea.height
+
     property bool   _decoding:          QGroundControl.videoManager.secondDecoding
     property double _ar:                QGroundControl.videoManager.secondAspectRatio
     property int    _fitMode:           QGroundControl.settingsManager.videoSettings.videoFit.rawValue

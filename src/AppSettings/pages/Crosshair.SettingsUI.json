@@ -1,0 +1,50 @@
+{
+    "version": 1,
+    "fileType": "SettingsUI",
+    "bindings": {
+        "crosshairOn": "QGroundControl.settingsManager.videoSettings.crosshairEnabled.rawValue"
+    },
+    "groups": [
+        {
+            "heading": "Crosshair",
+            "keywords": [
+                "crosshair",
+                "marker",
+                "reticle"
+            ],
+            "headingDescription": "qsTr(\"A movable marker on each video stream (visual only). It is locked at start: unlock it with the lock button at the bottom of the video. The controller moves the crosshair of the large view.\")",
+            "controls": [
+                {
+                    "setting": "videoSettings.crosshairEnabled"
+                },
+                {
+                    "setting": "videoSettings.crosshairColor",
+                    "showWhen": "crosshairOn"
+                },
+                {
+                    "setting": "videoSettings.crosshairSize",
+                    "showWhen": "crosshairOn"
+                },
+                {
+                    "setting": "videoSettings.crosshairMouseDrag",
+                    "showWhen": "crosshairOn"
+                }
+            ]
+        },
+        {
+            "sectionName": "Controller",
+            "keywords": [
+                "crosshair",
+                "joystick",
+                "gamepad",
+                "controller",
+                "axis",
+                "stick",
+                "speed",
+                "deadband",
+                "fine"
+            ],
+            "component": "CrosshairControllerSettings"
+        }
+    ]
+}

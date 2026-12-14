@@ -33,6 +33,7 @@ set(_generated_qml_names
     RemoteIDSettings.qml
     SettingsPagesModel.qml
     TelemetrySettings.qml
+    CrosshairSettings.qml
     SecondVideoSettings.qml
     VideoSettings.qml
     Viewer3DSettings.qml
@@ -70,6 +71,7 @@ qt_add_qml_module(AppSettingsModule
         # Hand-coded pages and components
         AppLogging.qml
         BluetoothSettings.qml
+        CrosshairControllerSettings.qml
         DebugWindow.qml
         GcsPositionStatus.qml
         HelpSettings.qml

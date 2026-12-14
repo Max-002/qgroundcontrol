@@ -38,6 +38,7 @@ qt_add_qml_module(FlyViewModule
         FlyViewTopRightColumnLayout.qml
         FlyViewTopRightPanel.qml
         FlyViewSecondVideo.qml
+        VideoCrosshair.qml
         FlyViewVideo.qml
         FlyViewWidgetLayer.qml
         GuidedActionConfirm.qml

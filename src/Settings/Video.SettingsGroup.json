@@ -30,6 +30,124 @@
             "keywords": "rtsp,video url,stream url"
         },
         {
+            "name": "crosshairEnabled",
+            "shortDesc": "Show a movable crosshair on the video streams.",
+            "type": "bool",
+            "default": false,
+            "label": "Show Crosshair",
+            "keywords": "crosshair,marker,reticle"
+        },
+        {
+            "name": "crosshairColor",
+            "shortDesc": "Color of the crosshair.",
+            "type": "uint8",
+            "enumStrings": "White,Green,Red,Yellow,Cyan,Magenta",
+            "enumValues": "0,1,2,3,4,5",
+            "default": 1,
+            "label": "Color",
+            "keywords": "crosshair,color"
+        },
+        {
+            "name": "crosshairSize",
+            "shortDesc": "Size of the crosshair as a percentage of the video height.",
+            "type": "double",
+            "decimalPlaces": 1,
+            "min": 1,
+            "max": 50,
+            "units": "%",
+            "default": 6,
+            "label": "Size",
+            "keywords": "crosshair,size"
+        },
+        {
+            "name": "crosshairMouseDrag",
+            "shortDesc": "Allow moving the crosshair with the mouse or touchscreen: unlock it, then press and hold the crosshair until it is highlighted and drag it.",
+            "type": "bool",
+            "default": true,
+            "label": "Move with mouse / touch",
+            "keywords": "crosshair,mouse,touch,drag"
+        },
+        {
+            "name": "crosshairJoystick",
+            "shortDesc": "Controller that moves the crosshair. It is read directly and sends nothing to the vehicle.",
+            "type": "string",
+            "default": "",
+            "label": "Controller",
+            "keywords": "crosshair,joystick,gamepad,controller"
+        },
+        {
+            "name": "crosshairAxisX",
+            "shortDesc": "Controller axis that moves the crosshair left/right. -1 = not used.",
+            "type": "int32",
+            "min": -1,
+            "max": 31,
+            "default": 2,
+            "label": "Horizontal axis",
+            "keywords": "crosshair,axis"
+        },
+        {
+            "name": "crosshairAxisY",
+            "shortDesc": "Controller axis that moves the crosshair up/down. -1 = not used.",
+            "type": "int32",
+            "min": -1,
+            "max": 31,
+            "default": 3,
+            "label": "Vertical axis",
+            "keywords": "crosshair,axis"
+        },
+        {
+            "name": "crosshairInvertX",
+            "shortDesc": "Reverse the horizontal axis.",
+            "type": "bool",
+            "default": false,
+            "label": "Reverse horizontal axis",
+            "keywords": "crosshair,invert,reverse"
+        },
+        {
+            "name": "crosshairInvertY",
+            "shortDesc": "Reverse the vertical axis.",
+            "type": "bool",
+            "default": false,
+            "label": "Reverse vertical axis",
+            "keywords": "crosshair,invert,reverse"
+        },
+        {
+            "name": "crosshairMaxSpeed",
+            "shortDesc": "Crosshair speed at full stick deflection, in percent of the video width per second.",
+            "type": "double",
+            "decimalPlaces": 1,
+            "min": 1,
+            "max": 500,
+            "units": "%/s",
+            "default": 40,
+            "label": "Maximum speed",
+            "keywords": "crosshair,speed"
+        },
+        {
+            "name": "crosshairDeadband",
+            "shortDesc": "Stick movement around the center that is ignored, in percent.",
+            "type": "double",
+            "decimalPlaces": 1,
+            "min": 0,
+            "max": 50,
+            "units": "%",
+            "default": 5,
+            "label": "Deadband",
+            "keywords": "crosshair,deadband"
+        },
+        {
+            "name": "crosshairFineControl",
+            "shortDesc": "How much slower the crosshair moves with small stick movements (0 = linear, 100 = very fine near center).",
+            "type": "double",
+            "decimalPlaces": 0,
+            "min": 0,
+            "max": 100,
+            "units": "%",
+            "default": 70,
+            "label": "Fine control",
+            "keywords": "crosshair,expo,fine,precision"
+        },
+        {
             "name": "secondVideoUrl",
             "shortDesc": "Legacy single URL for the second video stream. Migrated to the second stream source settings.",
             "type": "string",

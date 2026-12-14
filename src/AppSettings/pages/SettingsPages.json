@@ -100,6 +100,13 @@
             "visible": "QGroundControl.settingsManager.videoSettings.userVisible"
         },
         {
+            "name": "Crosshair",
+            "qml": "CrosshairSettings.qml",
+            "icon": "qrc:/InstrumentValueIcons/target.svg",
+            "pageDefinition": "Crosshair.SettingsUI.json",
+            "visible": "QGroundControl.settingsManager.videoSettings.userVisible"
+        },
+        {
             "divider": true
         },
         {

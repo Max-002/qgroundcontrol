@@ -7,6 +7,8 @@ target_sources(${CMAKE_PROJECT_NAME}
     PRIVATE
         SubtitleWriter.cc
         SubtitleWriter.h
+        VideoCrosshairController.cc
+        VideoCrosshairController.h
         VideoManager.cc
         VideoManager.h
 )
