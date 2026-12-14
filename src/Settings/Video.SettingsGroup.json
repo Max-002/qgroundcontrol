@@ -31,12 +31,86 @@
         },
         {
             "name": "secondVideoUrl",
-            "shortDesc": "Full URL of a second video stream shown as inset in the Fly View. Leave empty to disable.",
-            "longDesc": "URL of a second video stream. Supported formats: rtsp://host:port/path, udp://0.0.0.0:5601 (UDP h.264), udp265://0.0.0.0:5601 (UDP h.265), mpegts://0.0.0.0:5601, tcp://host:port. An address without scheme (e.g. 0.0.0.0:5601) is treated as UDP h.264. Leave empty to disable the second stream.",
+            "shortDesc": "Legacy single URL for the second video stream. Migrated to the second stream source settings.",
             "type": "string",
             "default": "",
-            "label": "Second Stream URL",
-            "keywords": "second video,second stream,video 2,dual video,pip"
+            "label": "Second Stream URL"
+        },
+        {
+            "name": "secondVideoSource",
+            "shortDesc": "Source for the second video stream (UDP, TCP, RTSP or MPEG-TS).",
+            "longDesc": "Source for the second video stream, shown as inset in the Fly View.",
+            "type": "string",
+            "default": "",
+            "label": "Source",
+            "keywords": "second video,second stream,video 2,video source"
+        },
+        {
+            "name": "secondUdpUrl",
+            "shortDesc": "Network address and port for the second UDP video stream (e.g. 0.0.0.0:5601).",
+            "longDesc": "UDP url address and port to bind to for the second video stream. Example: 0.0.0.0:5601",
+            "type": "string",
+            "default": "0.0.0.0:5601",
+            "label": "UDP URL",
+            "keywords": "second video,udp,mpegts,video url,stream url"
+        },
+        {
+            "name": "secondRtspUrl",
+            "shortDesc": "Network address for the second RTSP video stream (e.g. rtsp://192.168.42.1:554/live).",
+            "longDesc": "RTSP url for the second video stream. Example: rtsp://192.168.42.1:554/live",
+            "type": "string",
+            "default": "",
+            "label": "RTSP URL",
+            "keywords": "second video,rtsp,video url,stream url"
+        },
+        {
+            "name": "secondTcpUrl",
+            "shortDesc": "Network address and port for the second TCP video stream (e.g. 192.168.143.200:3001).",
+            "longDesc": "TCP url address and port for the second video stream. Example: 192.168.143.200:3001",
+            "type": "string",
+            "default": "",
+            "label": "TCP URL",
+            "keywords": "second video,tcp,video url,stream url"
+        },
+        {
+            "name": "secondAspectRatio",
+            "shortDesc": "Second video frame aspect ratio as width divided by height. Use 0 to auto-detect.",
+            "longDesc": "Aspect ratio (width / height) of the second video stream, used until the stream resolution is known. Use 0.0 to ignore it.",
+            "type": "float",
+            "decimalPlaces": 6,
+            "default": 1.777777,
+            "label": "Aspect Ratio",
+            "keywords": "second video,aspect ratio"
+        },
+        {
+            "name": "secondLowLatencyMode",
+            "shortDesc": "Reduce latency of the second video stream by approximately 200ms.",
+            "longDesc": "If this option is enabled, the rtpjitterbuffer is removed and the video sink is set to asynchronous mode for the second stream, reducing the latency by about 200 ms.",
+            "type": "bool",
+            "default": false,
+            "label": "Low Latency Mode",
+            "keywords": "second video,low latency"
+        },
+        {
+            "name": "secondRtpJitterLatencyMs",
+            "shortDesc": "RTP jitter-buffer playout latency (ms) for the second stream.",
+            "longDesc": "Latency budget for the RTP jitter buffer of the second video stream. Lower = less delay; higher = more headroom for packet reordering and retransmission. Ignored when Low Latency Mode is enabled.",
+            "type": "uint32",
+            "min": 0,
+            "max": 2000,
+            "units": "ms",
+            "default": 80,
+            "label": "RTP jitter latency",
+            "keywords": "second video,rtp,jitter,latency,advanced"
+        },
+        {
+            "name": "secondRtspAutoReconnect",
+            "shortDesc": "Automatically restart the second stream on watchdog timeout or pipeline error.",
+            "longDesc": "When enabled, the second stream reconnects with exponential backoff (1s - 30s) after a stream timeout or a fatal pipeline error.",
+            "type": "bool",
+            "default": true,
+            "label": "Auto-reconnect on stream loss",
+            "keywords": "second video,rtsp,reconnect,advanced"
         },
         {
             "name": "tcpUrl",

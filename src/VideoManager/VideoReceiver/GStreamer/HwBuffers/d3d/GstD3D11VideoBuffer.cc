@@ -225,6 +225,9 @@ void GstD3D11VideoBuffer::resolvePlaneResources()
         const guint subIdx = gst_d3d11_memory_get_subresource_index(GST_D3D11_MEMORY_CAST(mem));
         D3D11_TEXTURE2D_DESC srcDesc = {};
         tex->GetDesc(&srcDesc);
+        if (i == 0) {
+            adoptPaddedTextureSize(QSize(int(srcDesc.Width), int(srcDesc.Height)));
+        }
         if (subIdx > 0 || srcDesc.ArraySize > 1) {
             ID3D11Texture2D* stagingTex = copySliceToStaging(tex, subIdx, i, srcDesc, GST_D3D11_MEMORY_CAST(mem));
             if (!stagingTex) {

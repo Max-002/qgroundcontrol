@@ -53,6 +53,24 @@ DECLARE_SETTINGGROUP(Video, "Video")
 
     _nameToMetaDataMap[videoSourceName]->setEnumInfo(videoSourceCookedList, videoSourceList);
 
+    // Second video stream: the network stream sources only (USB cameras and vendor presets are main-stream only)
+    {
+        const QVariantList secondSourceList = {
+            videoDisabled,
+            videoSourceRTSP,
+            videoSourceUDPH264,
+            videoSourceUDPH265,
+            videoSourceTCP,
+            videoSourceMPEGTS,
+        };
+        QStringList secondSourceCookedList;
+        for (const QVariant& source : secondSourceList) {
+            secondSourceCookedList.append(VideoSettings::tr(source.toString().toStdString().c_str()));
+        }
+        _nameToMetaDataMap[secondVideoSourceName]->setEnumInfo(secondSourceCookedList, secondSourceList);
+        _nameToMetaDataMap[secondVideoSourceName]->setRawDefaultValue(videoDisabled);
+    }
+
     _setForceVideoDecodeList();
 
     // Migrate legacy gpuZeroCopyEnabled (pre-rename) into the new force-CPU semantics.
@@ -71,8 +89,51 @@ DECLARE_SETTINGGROUP(Video, "Video")
         settings.endGroup();
     }
 
+    _migrateSecondVideoUrl();
+
     // Set default value for videoSource
     _setDefaults();
+}
+
+void VideoSettings::_migrateSecondVideoUrl()
+{
+    // Earlier builds stored the second stream as one URL (e.g. "udp265://225.1.2.3:11024").
+    // Convert it once into source + per-source URL, the same way the main stream is configured.
+    QString url = secondVideoUrl()->rawValue().toString().trimmed();
+    if (url.isEmpty()) {
+        return;
+    }
+    secondVideoUrl()->setRawValue(QString());
+
+    QSettings settings;
+    settings.beginGroup(settingsGroup);
+    const bool hasSource = settings.contains(secondVideoSourceName);
+    settings.endGroup();
+    if (hasSource) {
+        return;
+    }
+
+    if (!url.contains(QStringLiteral("://"))) {
+        url.prepend(QStringLiteral("udp://"));
+    }
+    const QString scheme = url.section(QStringLiteral("://"), 0, 0).toLower();
+    const QString address = url.section(QStringLiteral("://"), 1);
+    if (scheme == QStringLiteral("rtsp") || scheme == QStringLiteral("rtsps")) {
+        secondVideoSource()->setRawValue(videoSourceRTSP);
+        secondRtspUrl()->setRawValue(url);
+    } else if (scheme == QStringLiteral("udp265")) {
+        secondVideoSource()->setRawValue(videoSourceUDPH265);
+        secondUdpUrl()->setRawValue(address);
+    } else if (scheme == QStringLiteral("mpegts")) {
+        secondVideoSource()->setRawValue(videoSourceMPEGTS);
+        secondUdpUrl()->setRawValue(address);
+    } else if (scheme == QStringLiteral("tcp")) {
+        secondVideoSource()->setRawValue(videoSourceTCP);
+        secondTcpUrl()->setRawValue(address);
+    } else {
+        secondVideoSource()->setRawValue(videoSourceUDPH264);
+        secondUdpUrl()->setRawValue(address);
+    }
 }
 
 void VideoSettings::_setDefaults()
@@ -94,6 +155,14 @@ DECLARE_SETTINGSFACT(VideoSettings, enableStorageLimit)
 DECLARE_SETTINGSFACT(VideoSettings, streamEnabled)
 DECLARE_SETTINGSFACT(VideoSettings, disableWhenDisarmed)
 DECLARE_SETTINGSFACT(VideoSettings, secondVideoUrl)
+DECLARE_SETTINGSFACT(VideoSettings, secondVideoSource)
+DECLARE_SETTINGSFACT(VideoSettings, secondUdpUrl)
+DECLARE_SETTINGSFACT(VideoSettings, secondRtspUrl)
+DECLARE_SETTINGSFACT(VideoSettings, secondTcpUrl)
+DECLARE_SETTINGSFACT(VideoSettings, secondAspectRatio)
+DECLARE_SETTINGSFACT(VideoSettings, secondLowLatencyMode)
+DECLARE_SETTINGSFACT(VideoSettings, secondRtpJitterLatencyMs)
+DECLARE_SETTINGSFACT(VideoSettings, secondRtspAutoReconnect)
 
 DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, videoSource)
 {

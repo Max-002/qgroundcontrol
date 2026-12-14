@@ -6,7 +6,10 @@
         "autoStreamConfig": "QGroundControl.videoManager.autoStreamConfigured",
         "sourceDisabled": "videoSource === QGroundControl.settingsManager.videoSettings.disabledVideoSource",
         "isStreamSource": "QGroundControl.videoManager.isStreamSource",
-        "rtpLatencyVisible": "!QGroundControl.settingsManager.videoSettings.lowLatencyMode.rawValue"
+        "rtpLatencyVisible": "!QGroundControl.settingsManager.videoSettings.lowLatencyMode.rawValue",
+        "secondSource": "QGroundControl.settingsManager.videoSettings.secondVideoSource.rawValue",
+        "secondDisabled": "secondSource === QGroundControl.settingsManager.videoSettings.disabledVideoSource",
+        "secondRtpLatencyVisible": "!QGroundControl.settingsManager.videoSettings.secondLowLatencyMode.rawValue"
     },
     "groups": [
         {
@@ -41,13 +44,53 @@
             ]
         },
         {
-            "heading": "Second Video Stream",
+            "heading": "Video Stream 2",
             "keywords": ["second video", "second stream", "video 2", "dual video", "pip"],
             "showWhen": "!sourceDisabled",
-            "headingDescription": "qsTr(\"Shown top-right in the Fly View while the main video is the large view. Click it to swap.\")",
+            "headingDescription": "qsTr(\"Shown top-right in the Fly View while the video is the large view. Click it to swap.\")",
             "controls": [
                 {
-                    "setting": "videoSettings.secondVideoUrl"
+                    "setting": "videoSettings.secondVideoSource",
+                    "control": "combobox"
+                }
+            ]
+        },
+        {
+            "heading": "Connection (Stream 2)",
+            "keywords": ["second video", "rtsp", "tcp", "udp", "mpegts", "video url", "stream url"],
+            "showWhen": "!sourceDisabled && !secondDisabled",
+            "controls": [
+                {
+                    "setting": "videoSettings.secondRtspUrl",
+                    "showWhen": "secondSource === QGroundControl.settingsManager.videoSettings.rtspVideoSource"
+                },
+                {
+                    "setting": "videoSettings.secondTcpUrl",
+                    "showWhen": "secondSource === QGroundControl.settingsManager.videoSettings.tcpVideoSource"
+                },
+                {
+                    "setting": "videoSettings.secondUdpUrl",
+                    "showWhen": "secondSource === QGroundControl.settingsManager.videoSettings.udp264VideoSource || secondSource === QGroundControl.settingsManager.videoSettings.udp265VideoSource || secondSource === QGroundControl.settingsManager.videoSettings.mpegtsVideoSource"
+                }
+            ]
+        },
+        {
+            "heading": "Settings (Stream 2)",
+            "keywords": ["second video", "aspect ratio", "low latency", "jitter", "reconnect"],
+            "showWhen": "!sourceDisabled && !secondDisabled",
+            "controls": [
+                {
+                    "setting": "videoSettings.secondAspectRatio"
+                },
+                {
+                    "setting": "videoSettings.secondLowLatencyMode"
+                },
+                {
+                    "setting": "videoSettings.secondRtpJitterLatencyMs",
+                    "showWhen": "secondRtpLatencyVisible"
+                },
+                {
+                    "setting": "videoSettings.secondRtspAutoReconnect"
                 }
             ]
         },

@@ -34,6 +34,7 @@ class VideoManager : public QObject
     Q_PROPERTY(bool     hasVideo                READ hasVideo                                   NOTIFY hasVideoChanged)
     Q_PROPERTY(bool     hasSecondVideo          READ hasSecondVideo                             NOTIFY hasVideoChanged)
     Q_PROPERTY(bool     secondDecoding          READ secondDecoding                             NOTIFY secondDecodingChanged)
+    Q_PROPERTY(double   secondAspectRatio       READ secondAspectRatio                          NOTIFY secondAspectRatioChanged)
     Q_PROPERTY(bool     isStreamSource          READ isStreamSource                             NOTIFY isStreamSourceChanged)
     Q_PROPERTY(bool     isUvc                   READ isUvc                                      NOTIFY isUvcChanged)
     Q_PROPERTY(bool     recording               READ recording                                  NOTIFY recordingChanged)
@@ -71,6 +72,7 @@ public:
     bool hasVideo() const;
     bool hasSecondVideo() const;
     bool secondDecoding() const { return _secondDecoding; }
+    double secondAspectRatio() const;
     bool isStreamSource() const;
     bool isUvc() const;
     bool recording() const { return _recording; }
@@ -92,6 +94,7 @@ signals:
     void hasVideoChanged();
     void imageFileChanged(const QString &filename);
     void secondDecodingChanged();
+    void secondAspectRatioChanged();
     void isAutoStreamChanged();
     void isStreamSourceChanged();
     void isUvcChanged();
@@ -150,6 +153,7 @@ private:
     QAtomicInteger<bool> _recording = false;
     QAtomicInteger<bool> _streaming = false;
     QSize _videoSize;
+    QSize _secondVideoSize;
     QString _imageFile;
     QString _uvcVideoSourceID;
 

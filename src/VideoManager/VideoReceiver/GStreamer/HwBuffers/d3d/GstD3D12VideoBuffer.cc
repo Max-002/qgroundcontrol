@@ -403,6 +403,9 @@ void GstD3D12VideoBuffer::resolvePlaneResources()
         guint subIdx = 0;
         gst_d3d12_memory_get_subresource_index(d3dmem, guint(i), &subIdx);
         D3D12_RESOURCE_DESC srcDesc = resource->GetDesc();
+        if (i == 0) {
+            adoptPaddedTextureSize(QSize(int(srcDesc.Width), int(srcDesc.Height)));
+        }
         if (subIdx > 0 || srcDesc.DepthOrArraySize > 1) {
             ID3D12Device* d3dDev = gst_d3d12_device_get_device_handle(d3dmem->device);
             if (!queueRef.q) {

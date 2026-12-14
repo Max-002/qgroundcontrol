@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QtCore/QLoggingCategory>
+#include <QtCore/QRect>
 #include <QtCore/qglobal.h>
 #include <QtMultimedia/QVideoFrame>
 #include <QtMultimedia/QVideoFrameFormat>
@@ -85,6 +86,26 @@ protected:
                 return false;
         }
         return true;
+    }
+
+    /// Hardware decoders allocate textures padded to the codec block size (e.g. H.265 720 lines -> 768). Report the real
+    /// texture size to Qt and keep the visible area as viewport; otherwise Qt samples the whole texture and renders the
+    /// padding rows as a green bar at the bottom of the video. Call with the plane-0 texture size.
+    void adoptPaddedTextureSize(QSize textureSize)
+    {
+        const QSize frameSize = _format.frameSize();
+        if (!textureSize.isValid() || frameSize.isEmpty() || (textureSize == frameSize)) {
+            return;
+        }
+        if ((textureSize.width() < frameSize.width()) || (textureSize.height() < frameSize.height())) {
+            return;
+        }
+        QRect viewport = _format.viewport();
+        if (!viewport.isValid()) {
+            viewport = QRect(QPoint(0, 0), frameSize);
+        }
+        _format.setFrameSize(textureSize);  // Resets the viewport, so restore it below
+        _format.setViewport(viewport);
     }
 
     /// Shared mapTextures preamble; warns once per cause via @p diag flags, returns false on first failure.

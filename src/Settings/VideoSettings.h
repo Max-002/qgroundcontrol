@@ -18,6 +18,14 @@ public:
     DEFINE_SETTINGFACT(tcpUrl)
     DEFINE_SETTINGFACT(rtspUrl)
     DEFINE_SETTINGFACT(secondVideoUrl)
+    DEFINE_SETTINGFACT(secondVideoSource)
+    DEFINE_SETTINGFACT(secondUdpUrl)
+    DEFINE_SETTINGFACT(secondRtspUrl)
+    DEFINE_SETTINGFACT(secondTcpUrl)
+    DEFINE_SETTINGFACT(secondAspectRatio)
+    DEFINE_SETTINGFACT(secondLowLatencyMode)
+    DEFINE_SETTINGFACT(secondRtpJitterLatencyMs)
+    DEFINE_SETTINGFACT(secondRtspAutoReconnect)
     DEFINE_SETTINGFACT(aspectRatio)
     DEFINE_SETTINGFACT(videoFit)
     DEFINE_SETTINGFACT(gridLines)
@@ -79,6 +87,7 @@ private slots:
 private:
     void _setDefaults               ();
     void _setForceVideoDecodeList();
+    void _migrateSecondVideoUrl();
 
 private:
     bool _noVideo = false;

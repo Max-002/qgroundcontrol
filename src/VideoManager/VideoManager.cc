@@ -178,7 +178,21 @@ void VideoManager::init(QQuickWindow *mainWindow)
     (void) connect(_videoSettings->udpUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
     (void) connect(_videoSettings->rtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
     (void) connect(_videoSettings->tcpUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
-    (void) connect(_videoSettings->secondVideoUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    // Second stream settings (same set as the main stream, stored separately)
+    (void) connect(_videoSettings->secondVideoSource(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    (void) connect(_videoSettings->secondUdpUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    (void) connect(_videoSettings->secondRtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    (void) connect(_videoSettings->secondTcpUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    (void) connect(_videoSettings->secondLowLatencyMode(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    (void) connect(_videoSettings->secondRtpJitterLatencyMs(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    (void) connect(_videoSettings->secondAspectRatio(), &Fact::rawValueChanged, this, &VideoManager::secondAspectRatioChanged);
+    (void) connect(_videoSettings->secondRtspAutoReconnect(), &Fact::rawValueChanged, this, [this](const QVariant &value) {
+        for (VideoReceiver *receiver : std::as_const(_videoReceivers)) {
+            if (receiver->isSecondary()) {
+                receiver->setAutoReconnect(value.toBool());
+            }
+        }
+    });
     (void) connect(_videoSettings->aspectRatio(), &Fact::rawValueChanged, this, &VideoManager::aspectRatioChanged);
     (void) connect(_videoSettings->lowLatencyMode(), &Fact::rawValueChanged, this, [this](const QVariant &value) { Q_UNUSED(value); _restartAllVideos(); });
     // rtpJitterLatencyMs needs a pipeline restart; route through _videoSourceChanged so _updateSettings
@@ -189,7 +203,9 @@ void VideoManager::init(QQuickWindow *mainWindow)
     (void) connect(_videoSettings->rtspAutoReconnect(), &Fact::rawValueChanged, this, [this](const QVariant &value) {
         const bool enabled = value.toBool();
         for (VideoReceiver *receiver : std::as_const(_videoReceivers)) {
-            receiver->setAutoReconnect(enabled);
+            if (!receiver->isSecondary()) {
+                receiver->setAutoReconnect(enabled);
+            }
         }
     });
     VideoBackend::bindDebugLevelFact(SettingsManager::instance()->appSettings()->gstDebugLevel(), this);
@@ -487,15 +503,33 @@ bool VideoManager::hasSecondVideo() const
 
 QString VideoManager::_secondVideoUri() const
 {
-    QString uri = _videoSettings->secondVideoUrl()->rawValue().toString().trimmed();
-    if (uri.isEmpty()) {
-        return QString();
+    // Same source -> URI mapping as the main stream (see _updateSettings)
+    const QString source = _videoSettings->secondVideoSource()->rawValue().toString();
+    const QString udpUrl = _videoSettings->secondUdpUrl()->rawValue().toString().trimmed();
+    const QString rtspUrl = _videoSettings->secondRtspUrl()->rawValue().toString().trimmed();
+    const QString tcpUrl = _videoSettings->secondTcpUrl()->rawValue().toString().trimmed();
+
+    if (source == VideoSettings::videoSourceUDPH264) {
+        return udpUrl.isEmpty() ? QString() : QStringLiteral("udp://%1").arg(udpUrl);
+    } else if (source == VideoSettings::videoSourceUDPH265) {
+        return udpUrl.isEmpty() ? QString() : QStringLiteral("udp265://%1").arg(udpUrl);
+    } else if (source == VideoSettings::videoSourceMPEGTS) {
+        return udpUrl.isEmpty() ? QString() : QStringLiteral("mpegts://%1").arg(udpUrl);
+    } else if (source == VideoSettings::videoSourceRTSP) {
+        return rtspUrl;
+    } else if (source == VideoSettings::videoSourceTCP) {
+        return tcpUrl.isEmpty() ? QString() : QStringLiteral("tcp://%1").arg(tcpUrl);
     }
-    if (!uri.contains(QStringLiteral("://"))) {
-        // Plain "address:port" is treated as UDP h.264, same as the main UDP source
-        uri = QStringLiteral("udp://") + uri;
+    return QString();   // Disabled
+}
+
+double VideoManager::secondAspectRatio() const
+{
+    // Live decoded resolution wins, same as the main stream
+    if (!_secondVideoSize.isEmpty()) {
+        return static_cast<double>(_secondVideoSize.width()) / _secondVideoSize.height();
     }
-    return uri;
+    return _videoSettings->secondAspectRatio()->rawValue().toDouble();
 }
 
 bool VideoManager::isUvc() const
@@ -692,19 +726,21 @@ bool VideoManager::_updateSettings(VideoReceiver *receiver)
 
     bool settingsChanged = false;
 
-    const bool lowLatency = _videoSettings->lowLatencyMode()->rawValue().toBool();
+    const bool secondary = receiver->isSecondary();
+
+    const bool lowLatency = (secondary ? _videoSettings->secondLowLatencyMode() : _videoSettings->lowLatencyMode())->rawValue().toBool();
     if (lowLatency != receiver->lowLatency()) {
         receiver->setLowLatency(lowLatency);
         settingsChanged = true;
     }
 
-    const int rtpLatencyMs = static_cast<int>(std::min(_videoSettings->rtpJitterLatencyMs()->rawValue().toUInt(), static_cast<uint>(INT_MAX)));
+    const int rtpLatencyMs = static_cast<int>(std::min((secondary ? _videoSettings->secondRtpJitterLatencyMs() : _videoSettings->rtpJitterLatencyMs())->rawValue().toUInt(), static_cast<uint>(INT_MAX)));
     if (rtpLatencyMs != receiver->rtpJitterLatencyMs()) {
         receiver->setRtpJitterLatencyMs(rtpLatencyMs);
         settingsChanged = true;
     }
 
-    const bool autoReconnect = _videoSettings->rtspAutoReconnect()->rawValue().toBool();
+    const bool autoReconnect = (secondary ? _videoSettings->secondRtspAutoReconnect() : _videoSettings->rtspAutoReconnect())->rawValue().toBool();
     if (autoReconnect != receiver->autoReconnect()) {
         receiver->setAutoReconnect(autoReconnect);
         // No settingsChanged: autoReconnect is live, doesn't require pipeline restart.
@@ -992,6 +1028,9 @@ void VideoManager::_initVideoReceiver(VideoReceiver *receiver, QQuickWindow *win
             _videoSize = size;
             emit videoSizeChanged();
             emit aspectRatioChanged();
+        } else if (receiver->isSecondary()) {
+            _secondVideoSize = size;
+            emit secondAspectRatioChanged();
         }
     });
 
